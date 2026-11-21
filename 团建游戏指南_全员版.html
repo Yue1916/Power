@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>团建游戏指南</title>
+<style>
+:root{--bg:#faf9fc;--card:#fff;--text:#1a1a1a;--sub:#5e5e5e;--muted:#9ca3af;--border:rgba(0,0,0,.08);--primary:#e8590c;--red:#d6336c;--black:#212529;--radius:14px;
+--font:'Microsoft YaHei','PingFang SC','Segoe UI',sans-serif;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font-family:var(--font);color:var(--text);line-height:1.6}
+header{background:linear-gradient(135deg,#e8590c,#f59f00);color:#fff;padding:28px 20px 22px;text-align:center}
+header h1{margin:0;font-size:26px}
+header p{margin:6px 0 0;opacity:.92;font-size:14px}
+.suits{display:flex;justify-content:center;gap:10px;margin-top:14px;flex-wrap:wrap}
+.suit{background:#fff;border-radius:10px;padding:6px 14px;font-weight:700;font-size:15px}
+.suit.r{color:var(--red)}.suit.b{color:var(--black)}
+button.suit{border:0;font:inherit;font-weight:700;font-size:15px;cursor:pointer}
+.suit.mine{font-size:24px;padding:10px 28px}
+.chg{margin-top:10px;background:rgba(255,255,255,.25);color:#fff;border:1px solid rgba(255,255,255,.6);border-radius:20px;padding:6px 14px;font:inherit;font-size:13px;cursor:pointer}
+nav{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--border);display:flex;overflow-x:auto;gap:4px;padding:8px 10px}
+nav button{flex:0 0 auto;border:0;background:transparent;padding:8px 14px;border-radius:20px;font:inherit;font-size:14px;color:var(--sub);cursor:pointer}
+nav button.on{background:var(--primary);color:#fff}
+main{max-width:760px;margin:0 auto;padding:18px 16px 40px}
+.page{display:none}.page.on{display:block}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px;margin-bottom:14px}
+h2{margin:0 0 4px;font-size:22px}
+.tag{display:inline-block;background:#fff4e6;color:#d9480f;border-radius:20px;padding:2px 10px;font-size:12px;margin-right:6px}
+h3{font-size:16px;margin:0 0 8px}
+ol,ul{margin:0;padding-left:20px}li{margin:4px 0}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{color:var(--sub);font-weight:600}
+.flow td:first-child{font-weight:700;color:var(--primary);white-space:nowrap}
+.tip{background:#fff9db;border-radius:10px;padding:10px 14px;font-size:14px}
+.warn{background:#ffe3e3;border-radius:10px;padding:10px 14px;font-size:14px}
+.big{font-size:40px;line-height:1}
+</style>
+</head>
+<body>
+<header>
+  <h1>🎉 团队游戏大作战</h1>
+  <p>抽扑克分组 · 四大花色 · 一路积分 · 冠军只有一个！</p>
+  <div id="pick"><p style="margin:12px 0 0;font-size:14px">👇 抽到扑克后，点选你的花色</p>
+  <div class="suits"><button class="suit r" onclick="setSuit('h')">♥ 红桃队</button><button class="suit b" onclick="setSuit('s')">♠ 黑桃队</button><button class="suit b" onclick="setSuit('c')">♣ 梅花队</button><button class="suit r" onclick="setSuit('d')">♦ 方块队</button></div></div>
+  <div id="mine" style="display:none"><div class="suits"><span class="suit mine" id="mineSuit"></span></div>
+  <button class="chg" onclick="setSuit('')">选错了？点这里修改</button></div>
+</header>
+<nav id="nav">
+  <button class="on" data-p="p0">总览</button>
+  <button data-p="p1">🎬 模仿秀</button>
+  <button data-p="p2">🦢 大头鹅套圈</button>
+  <button data-p="p3">🔥 主题接龙</button>
+  <button data-p="p4">📸 抢镜大作战</button>
+</nav>
+<main>
+<section class="page on" id="p0">
+  <div class="card">
+    <h3>🃏 怎么分组？</h3>
+    <p style="margin:0">每人随机抽一张扑克牌，<b>同一花色的人为一组</b>，共 4 组，每组 4-6 人。记住你的花色，整场都按花色计分！</p>
+  </div>
+  <div class="card">
+    <h3>📋 活动流程</h3>
+    <table class="flow">
+      <tr><td>破冰</td><td>抛球问答：接到球的人说名字，回答一个问题</td></tr>
+      <tr><td>分组</td><td>抽扑克，按花色组队</td></tr>
+      <tr><td>第一轮</td><td>🎬 影视名场面模仿秀</td></tr>
+      <tr><td>第二轮</td><td>🦢 大头鹅套圈</td></tr>
+      <tr><td>第三轮</td><td>🔥 主题接龙挑战</td></tr>
+      <tr><td>压轴</td><td>📸 抢镜大作战（两轮）</td></tr>
+      <tr><td>收尾</td><td>🏆 积分统计 + 颁奖</td></tr>
+    </table>
+  </div>
+  <div class="tip">💡 点上方的标签可以查看每个游戏的详细规则。每一轮都计分，总分最高的花色队获胜！</div>
+</section>
+
+<section class="page" id="p1">
+  <div class="card">
+    <div class="big">🎬</div>
+    <h2>影视名场面模仿秀</h2>
+    <span class="tag">表演 + 竞猜</span><span class="tag">约 20 分钟</span>
+  </div>
+  <div class="card"><h3>玩法</h3><ol>
+    <li>各队轮流上场，<b>每次只派 1 人表演</b>，其他队友负责猜</li>
+    <li>表演者看题卡，用动作、表情、台词来演，<b>不许说出片名或角色名</b></li>
+    <li>中途<b>随时可以换队友上来接着演</b></li>
+    <li><b>只需猜对片名</b>即算答对，演不出来可以跳过</li>
+    <li>每队限时 3 分钟，四队各用一套不同的题库</li>
+  </ol></div>
+  <div class="card"><h3>计分</h3><table>
+    <tr><th>答对数量排名</th><th>得分</th></tr>
+    <tr><td>第 1 名</td><td>4 分</td></tr>
+    <tr><td>第 2 名</td><td>3 分</td></tr>
+    <tr><td>第 3 名</td><td>2 分</td></tr>
+    <tr><td>第 4 名</td><td>1 分</td></tr>
+    <tr><td>答对数相同</td><td>并列同分</td></tr>
+  </table></div>
+</section>
+
+<section class="page" id="p2">
+  <div class="card">
+    <div class="big">🦢</div>
+    <h2>大头鹅套圈</h2>
+    <span class="tag">投掷 + 配合</span><span class="tag">约 20 分钟</span>
+  </div>
+  <div class="card"><h3>玩法</h3><ol>
+    <li>每队选 1 人戴上<b>大头鹅帽子</b>当“鹅”，站在指定位置</li>
+    <li>其他队友站在投掷线后，轮流投掷，<b>每队共计 15 个圈</b></li>
+    <li>“鹅”可以扭头、弯腰去接圈，<b>脚不能离开原地</b></li>
+    <li>圈挂在或套进鹅脖子上才算接到，掉地上的不算</li>
+    <li>限时 <b>90 秒</b>，各队轮流上场（帽子和圈都只有一套）</li>
+  </ol></div>
+  <div class="card"><h3>计分</h3><table>
+    <tr><th>项目</th><th>得分</th></tr>
+    <tr><td>接圈数第 1 名</td><td>4 分</td></tr>
+    <tr><td>接圈数第 2 名</td><td>3 分</td></tr>
+    <tr><td>接圈数第 3 名</td><td>2 分</td></tr>
+    <tr><td>接圈数第 4 名</td><td>1 分</td></tr>
+    <tr><td>圈数相同</td><td>并列同分</td></tr>
+    <tr><td>越线投掷 / 鹅脚出圈</td><td>该圈不算</td></tr>
+  </table></div>
+  <div class="tip">💡 等待上场的队可以先观察，商量好投圈策略！</div>
+</section>
+
+<section class="page" id="p3">
+  <div class="card">
+    <div class="big">🔥</div>
+    <h2>主题接龙挑战</h2>
+    <span class="tag">反应 + 知识</span><span class="tag">约 25 分钟</span>
+  </div>
+  <div class="card"><h3>玩法</h3><ol>
+    <li>每队有<b>自己指定的 5 个主题</b>，挑战其中 <b>3 个</b></li>
+    <li>每个主题限时 <b>1 分钟</b></li>
+    <li>队员按固定顺序<b>轮流说</b>，每人每次说 1 个答案</li>
+    <li>卡住超过 5 秒算跳过，下一个人接着说</li>
+    <li>其他队可以监督，听到重复或错误可以举手提出</li>
+  </ol></div>
+  <div class="card"><h3>计分</h3><table>
+    <tr><th>3 个主题答对总数排名</th><th>得分</th></tr>
+    <tr><td>第 1 名</td><td>4 分</td></tr>
+    <tr><td>第 2 名</td><td>3 分</td></tr>
+    <tr><td>第 3 名</td><td>2 分</td></tr>
+    <tr><td>第 4 名</td><td>1 分</td></tr>
+    <tr><td>总数相同</td><td>并列同分</td></tr>
+    <tr><td>重复的 / 说错的</td><td>不计入答对数</td></tr>
+  </table></div>
+</section>
+
+<section class="page" id="p4">
+  <div class="card">
+    <div class="big">📸</div>
+    <h2>抢镜大作战</h2>
+    <span class="tag">压轴</span><span class="tag">约 15 分钟</span>
+  </div>
+  <div class="card"><h3>玩法</h3><ol>
+    <li>每队<b>平均分成两半</b>，分<b>两轮</b>上场</li>
+    <li>每轮<b>只拍 1 张大合影</b>，相机位置固定</li>
+    <li>主持人喊“开始”，倒计时 <b>2 分钟</b>，本轮的人进入拍摄区抢位置</li>
+    <li>可以挤、蹲、踮脚、往前探</li>
+    <li>倒计时结束拍照，投屏数每队<b>露出完整脸</b>的人数</li>
+    <li>两轮人数相加，按总数排名</li>
+  </ol></div>
+  <div class="card"><h3>计分</h3><table>
+    <tr><th>两轮露脸总人数排名</th><th>得分</th></tr>
+    <tr><td>第 1 名</td><td>4 分</td></tr>
+    <tr><td>第 2 名</td><td>3 分</td></tr>
+    <tr><td>第 3 名</td><td>2 分</td></tr>
+    <tr><td>第 4 名</td><td>1 分</td></tr>
+    <tr><td>人数相同</td><td>并列同分</td></tr>
+  </table></div>
+</section>
+</main>
+<script>
+const SUITS={h:['♥ 红桃队','r'],s:['♠ 黑桃队','b'],c:['♣ 梅花队','b'],d:['♦ 方块队','r']};
+function setSuit(k){try{k?localStorage.setItem('teamgame_mysuit',k):localStorage.removeItem('teamgame_mysuit');}catch(e){}showSuit(k);}
+function showSuit(k){const s=SUITS[k];document.getElementById('pick').style.display=s?'none':'block';document.getElementById('mine').style.display=s?'block':'none';
+  if(s){const el=document.getElementById('mineSuit');el.textContent='我是 '+s[0];el.className='suit mine '+s[1];}}
+let saved='';try{saved=localStorage.getItem('teamgame_mysuit')||'';}catch(e){}showSuit(saved);
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#nav button').forEach(x=>x.classList.remove('on'));
+  document.querySelectorAll('.page').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on');document.getElementById(b.dataset.p).classList.add('on');window.scrollTo(0,0);
+});
+</script>
+</body>
+</html>

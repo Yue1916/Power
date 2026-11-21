@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>主持人控制台</title>
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--text:#1a1a1a;--sub:#5e5e5e;--muted:#9ca3af;--border:rgba(0,0,0,.1);--primary:#e8590c;--red:#d6336c;--black:#212529;--ok:#2b8a3e;
+--font:'Microsoft YaHei','PingFang SC','Segoe UI',sans-serif;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font-family:var(--font);color:var(--text);line-height:1.55}
+.top{background:#212529;color:#fff;padding:12px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.top h1{font-size:18px;margin:0;flex:1}
+.board{display:flex;gap:8px;flex-wrap:wrap}
+.chip{background:#fff;border-radius:10px;padding:4px 12px;font-weight:700;color:var(--black);min-width:84px;text-align:center}
+.chip.r{color:var(--red)}.chip .n{font-size:20px;font-family:Consolas,monospace;margin-left:4px}
+.chip.lead{outline:3px solid #fcc419}
+.wrap{display:grid;grid-template-columns:200px 1fr;min-height:calc(100vh - 60px)}
+aside{background:var(--card);border-right:1px solid var(--border);padding:12px 8px}
+aside button{display:block;width:100%;text-align:left;border:0;background:transparent;padding:10px 12px;border-radius:8px;font:inherit;font-size:14px;cursor:pointer;color:var(--sub);margin-bottom:2px}
+aside button.on{background:#fff4e6;color:var(--primary);font-weight:700}
+main{padding:18px 22px 40px;max-width:1100px}
+.page{display:none}.page.on{display:block}
+h2{margin:0 0 12px;font-size:22px}
+.grid{display:grid;grid-template-columns:1.2fr 1fr;gap:14px}
+@media(max-width:900px){.wrap{grid-template-columns:1fr}aside{display:flex;overflow-x:auto}aside button{width:auto;flex:0 0 auto}.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 16px;margin-bottom:14px}
+.card h3{margin:0 0 8px;font-size:15px}
+.script{background:#fff9db;border-left:4px solid #fab005;padding:10px 12px;border-radius:6px;font-size:14px;margin:6px 0}
+.script b{color:#e67700}
+ol,ul{margin:0;padding-left:20px}li{margin:3px 0;font-size:14px}
+.btn{border:0;border-radius:8px;padding:8px 14px;font:inherit;font-size:14px;cursor:pointer;background:var(--primary);color:#fff}
+.btn.g{background:#e9ecef;color:var(--text)}.btn.s{padding:4px 10px;font-size:13px}
+.timer{font-family:Consolas,monospace;font-size:64px;font-weight:700;text-align:center;margin:4px 0}
+.timer.low{color:#e03131}
+.trow{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.draw{min-height:70px;border:2px dashed var(--border);border-radius:10px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:22px;font-weight:700;padding:10px;margin:8px 0}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:7px 8px;border-bottom:1px solid var(--border);text-align:center}
+th:first-child,td:first-child{text-align:left}
+.r{color:var(--red)}
+.sc{display:inline-flex;align-items:center;gap:4px}
+.sc input{width:56px;text-align:center;font:inherit;font-size:15px;padding:3px;border:1px solid var(--border);border-radius:6px}
+.muted{color:var(--muted);font-size:12px}
+.rank1{background:#fff3bf}
+.final{font-size:28px;text-align:center;padding:16px}
+.tw{overflow-x:auto}
+@media(max-width:700px){
+  .top{position:sticky;top:0;z-index:10;padding:8px 10px;gap:6px}
+  .top h1{font-size:15px;flex:0 0 100%}
+  .board{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;width:100%}
+  .chip{min-width:0;padding:3px 4px;font-size:12px}.chip .n{display:block;margin:0;font-size:18px}
+  .wrap{display:block}
+  aside{position:sticky;top:84px;z-index:9;padding:6px;gap:4px;border-right:0;border-bottom:1px solid var(--border)}
+  aside button{padding:9px 12px;font-size:13px;white-space:nowrap}
+  main{padding:12px 10px 60px}
+  h2{font-size:18px}
+  .card{padding:12px}
+  .timer{font-size:56px}
+  .btn{padding:10px 14px;font-size:15px}.btn.s{padding:8px 10px;font-size:14px}
+  th,td{padding:6px 4px;font-size:13px}
+  .sc input{width:52px;font-size:16px;padding:6px 2px}
+  .final{font-size:20px}
+}
+</style>
+</head>
+<body>
+<div class="top">
+  <h1>🎤 主持人控制台</h1>
+  <div class="board" id="board"></div>
+</div>
+<div class="wrap">
+<aside id="nav">
+  <button class="on" data-p="s0">📋 流程总览</button>
+  <button data-p="s1">🏐 破冰 & 🃏 分组</button>
+  <button data-p="s3">🎬 第一轮 · 模仿秀</button>
+  <button data-p="s4">🦢 第二轮 · 套圈</button>
+  <button data-p="s5">🔥 第三轮 · 主题接龙</button>
+  <button data-p="s6">📸 压轴 · 抢镜</button>
+  <button data-p="s7">🏆 总分 & 颁奖</button>
+</aside>
+<main>
+
+<!-- 总览 -->
+<section class="page on" id="s0">
+  <h2>📋 流程总览（约 100 分钟）</h2>
+  <div class="card"><table>
+    <tr><th>环节</th><th>内容</th><th>时长</th><th>是否计分</th></tr>
+    <tr><td>破冰</td><td>抛球问答</td><td>5 分钟</td><td>—</td></tr>
+    <tr><td>分组</td><td>抽扑克按花色分 4 队</td><td>5 分钟</td><td>—</td></tr>
+    <tr><td>第一轮</td><td>影视名场面模仿秀</td><td>20 分钟</td><td>✅</td></tr>
+    <tr><td>第二轮</td><td>大头鹅套圈</td><td>20 分钟</td><td>✅</td></tr>
+    <tr><td>第三轮</td><td>主题接龙挑战</td><td>25 分钟</td><td>✅</td></tr>
+    <tr><td>压轴</td><td>抢镜大作战（两轮）</td><td>15 分钟</td><td>✅</td></tr>
+    <tr><td>收尾</td><td>积分统计 + 颁奖</td><td>10-15 分钟</td><td>—</td></tr>
+  </table></div>
+  <div class="card"><h3>✅ 开场前检查</h3><ul>
+    <li>扑克：红桃、黑桃、梅花、方块四种花色，按当天实际人数准备，每种花色 4-6 张（总张数 = 到场人数），洗好</li>
+    <li>软球 1 个、大头鹅帽子 1 顶、透明护目眼镜 1 副（“鹅”戴，防止圈打到眼睛）、套圈 15 个、投掷线胶带</li>
+    <li>场景卡 / 主题卡（本页可直接随机抽）、投屏、音箱</li>
+    <li>固定拍照手机 + 三脚架，拍摄区胶带已贴好</li>
+    <li>助手：1 位计时计分、2 位捡圈员、1 位接龙记录员</li>
+  </ul></div>
+  <div class="card"><h3>⚙️ 计分数据</h3>
+    <p class="muted" style="margin:0 0 8px">分数会自动保存在本浏览器中，刷新页面不会丢失。</p>
+    <button class="btn g" onclick="resetAll()">清空所有分数</button>
+  </div>
+</section>
+
+<!-- 破冰 -->
+<section class="page" id="s1">
+  <h2>🏐 破冰 · 抛球问答（5 分钟）</h2>
+  <div class="grid">
+  <div>
+    <div class="card"><h3>🎙️ 主持词</h3>
+      <div class="script">“大家好！今天的团建正式开始！先来热个身——大家围成一个圈。<b>接到球的人先说自己的名字，再回答扔球的人问你的问题，限时 10 秒！</b>答完以后把球扔给还没接过球的同事，再问对方一个问题。”</div>
+    </div>
+    <div class="card"><h3>规则要点</h3><ol>
+      <li>主持人先抛出第一个球</li>
+      <li>每人只接一次，全员接过即结束</li>
+      <li>严格倒数 10 秒，保持节奏</li>
+      <li>想更热闹：第二轮两个球同时抛</li>
+    </ol></div>
+  </div>
+  <div>
+    <div class="card"><h3>💡 随机问题（给想不出问题的人）</h3>
+      <div class="draw" id="qDraw">点击抽一个问题</div>
+      <div class="trow"><button class="btn" onclick="drawFrom('q','qDraw')">🎲 抽问题</button></div>
+    </div>
+    <div class="card"><h3>⏱️ 计时器</h3><div data-timer="10"></div></div>
+  </div>
+  </div>
+<h2 style="margin-top:22px">🃏 扑克分组（5 分钟）</h2>
+  <div class="card"><h3>🎙️ 主持词</h3>
+    <div class="script">“现在每人上来抽一张扑克牌，<b>抽到同一花色的就是队友</b>！红桃、黑桃、梅花、方块，一共四队，每队 4-6 人。抽完请找到你的队友坐到一起，给自己的队伍喊一句口号！整场比赛都按花色计分，冠军只有一个！”</div>
+  </div>
+  <div class="card"><h3>要点</h3><ul>
+    <li>按到场人数准备扑克：总张数 = 人数，每种花色 4-6 张，尽量平均</li>
+    <li>可以让各队起一个队名，下方修改后会显示在顶部计分板</li>
+  </ul>
+  <table id="nameTbl" style="margin-top:10px"></table>
+  </div>
+</section>
+
+<!-- 第一轮 -->
+<section class="page" id="s3">
+  <h2>🎬 第一轮 · 影视名场面模仿秀（20 分钟）</h2>
+  <div class="grid">
+  <div>
+    <div class="card"><h3>🎙️ 主持词</h3>
+      <div class="script">“第一轮——影视名场面模仿秀！每队轮流上场，<b>每次只派 1 个人表演</b>，其他队友来猜。表演的人看手机上的题目，用动作、表情、台词来演，<b>不许说出片名和角色名</b>。中途演不下去了，<b>随时可以换一个队友上来接着演</b>。<b>只要猜对片名就算答对！</b>每队有 3 分钟，猜对越多越好，最后按答对数量排名：第一名 4 分，第二名 3 分，第三名 2 分，第四名 1 分！”</div>
+    </div>
+    <div class="card"><h3>流程</h3><ol>
+      <li>按 ♥ → ♠ → ♣ → ♦ 顺序上场，每队用自己的一套题库（各 15 题）</li>
+      <li>右侧选好当前队伍，把手机交给表演者看题</li>
+      <li>开始计时 3 分钟，猜对点「✓ 答对」，演不出来点「跳过」</li>
+      <li>换人表演不用暂停计时，手机直接交给下一个人</li>
+      <li>表演者说出片名或角色名：本题作废，点「跳过」</li>
+    </ol>
+    <p class="muted">⚠️ 每队时长 3 分钟是我设的默认值，可按现场情况调整，四队保持一致即可。</p></div>
+    <div class="card"><h3>📝 答对数 & 排名得分</h3><table id="r1Tbl"></table>
+      <p class="muted">按答对数排名得 4 / 3 / 2 / 1 分，答对数相同则并列</p></div>
+  </div>
+  <div>
+    <div class="card"><h3>🎲 题卡（只给表演者看）</h3>
+      <div class="trow" id="r1Teams"></div>
+      <div id="r1Box"></div>
+    </div>
+    <div class="card"><h3>⏱️ 计时器</h3><div data-timer="180"></div></div>
+  </div>
+  </div>
+</section>
+
+<!-- 第二轮 -->
+<section class="page" id="s4">
+  <h2>🦢 第二轮 · 大头鹅套圈（20 分钟）</h2>
+  <div class="grid">
+  <div>
+    <div class="card"><h3>🎙️ 主持词</h3>
+      <div class="script">“第二轮——大头鹅套圈！每队选一位同事戴上我们的大头鹅帽子当‘鹅’，其他队友站在线后面轮流投掷，<b>每队共计 15 个圈</b>，限时 90 秒。<b>鹅可以扭头、弯腰去接，但脚不能离开原地！</b>挂在脖子上的才算，掉地上的不算。最后按接到的圈数排名：第一名 4 分，第二名 3 分，第三名 2 分，第四名 1 分！”</div>
+    </div>
+    <div class="card"><h3>换场流程（帽子和圈都只有一套）</h3><ol>
+      <li>开始前清点圈数 = 15</li>
+      <li>投完：裁判数鹅身上的圈 → 填入右侧表格</li>
+      <li>摘下帽子、眼镜和圈，捡圈员收回地上的圈</li>
+      <li>交给下一队，鹅<b>戴好帽子和透明眼镜</b>站好，再开始计时</li>
+    </ol>
+    <p class="muted">⚠️ 帽子里可以垫一次性浴帽；后上场的队有观察优势，建议抽签定顺序。</p>
+    </div>
+  </div>
+  <div>
+    <div class="card"><h3>⏱️ 计时器</h3><div data-timer="90"></div></div>
+    <div class="card"><h3>📝 接圈数（自动排名计分）</h3>
+      <table id="r2Tbl"></table>
+      <p class="muted">按接圈数排名得 4 / 3 / 2 / 1 分，圈数本身不计分，同数并列</p>
+    </div>
+  </div>
+  </div>
+</section>
+
+<!-- 第三轮 -->
+<section class="page" id="s5">
+  <h2>🔥 第三轮 · 主题接龙挑战（25 分钟）</h2>
+  <div class="grid">
+  <div>
+    <div class="card"><h3>🎙️ 主持词</h3>
+      <div class="script">“第三轮——主题接龙！每队都有自己的 5 个主题，<b>每队挑战其中 3 个</b>，每个主题 1 分钟。队员按顺序轮流说，每人一次说一个。<b>重复的、说错的都不算！卡住超过 5 秒就跳过</b>，下一个人接着说。最后按 3 个主题答对的总数排名：第一名 4 分，第二名 3 分，第三名 2 分，第四名 1 分！其他队可以帮忙监督，听到重复的请举手！”</div>
+    </div>
+    <div class="card"><h3>流程</h3><ol>
+      <li>按 ♥ → ♠ → ♣ → ♦ 顺序上场，每队连续挑战 3 个主题</li>
+      <li>右侧选好当前队伍，点一个主题，屏幕上会大字显示</li>
+      <li>计时 60 秒，结束后把答对数填进下方表格</li>
+      <li>记录员把答案写在白板或投屏上，方便查重</li>
+    </ol>
+    <p class="muted">每队从 5 个主题里做哪 3 个，可以让队伍自己挑，也可以由主持人点。用过的主题会变灰。</p></div>
+    <div class="card"><h3>📝 答对数</h3><div class="tw"><table id="r3Tbl"></table></div>
+      <p class="muted">按 3 个主题答对总数排名得 4 / 3 / 2 / 1 分，总数相同并列</p></div>
+  </div>
+  <div>
+    <div class="card"><h3>🎯 主题（可投屏）</h3>
+      <div class="trow" id="r3Teams"></div>
+      <div class="draw" id="tDraw">点下方主题开始</div>
+      <div id="r3Topics" style="display:grid;gap:6px"></div>
+    </div>
+    <div class="card"><h3>⏱️ 计时器</h3><div data-timer="60"></div></div>
+  </div>
+  </div>
+</section>
+
+<!-- 压轴 -->
+<section class="page" id="s6">
+  <h2>📸 压轴 · 抢镜大作战（约 15 分钟）</h2>
+  <div class="grid">
+  <div>
+    <div class="card"><h3>🎙️ 主持词</h3>
+      <div class="script">“最后一个压轴游戏——抢镜大作战！<b>每队平均分成两半，分两轮上场</b>。每一轮只拍<b>一张</b>大合影，相机就固定在这里。倒计时 2 分钟，这一轮的人进入拍摄区抢位置，<b>照片里哪个花色露脸的人多，哪个队就占优！</b>两轮的露脸人数加起来排名：第一名 4 分，第二名 3 分，第三名 2 分，第四名 1 分。可以挤、蹲、踮脚！第一轮的同事请上场！”</div>
+    </div>
+    <div class="card"><h3>流程</h3><ol>
+      <li>各队把队员<b>平均分成 A、B 两半</b>（单数人的队，多出的 1 人自选一轮）</li>
+      <li>第一轮：四队的 A 组上场，倒计时 2 分钟后拍照，填入人数</li>
+      <li>第二轮：四队的 B 组上场，同样流程</li>
+      <li>两轮露脸人数相加，按总数排名计分</li>
+    </ol></div>
+    <div class="card"><h3>要点</h3><ol>
+      <li>各队戴花色标识（贴纸/手环），方便数人数</li>
+      <li>拍摄区故意划小，让每轮上场的约 10 人站不下</li>
+      <li>倒计时结束拍照（可连拍 3 张取最清楚的）</li>
+      <li>投屏数人数，只算露出完整脸的</li>
+    </ol></div>
+  </div>
+  <div>
+    <div class="card"><h3>⏱️ 计时器</h3><div data-timer="120"></div></div>
+    <div class="card"><h3>📝 露脸人数（自动排名）</h3><div class="tw"><table id="r4Tbl"></table></div>
+      <p class="muted">两轮露脸人数相加，按总数排名得 4 / 3 / 2 / 1 分，同数并列</p></div>
+  </div>
+  </div>
+</section>
+
+<!-- 总分 -->
+<section class="page" id="s7">
+  <h2>🏆 总分 & 颁奖</h2>
+  <div class="card tw"><table id="totTbl"></table></div>
+  <div class="card"><h3>🏅 最终排名揭晓（从第 4 名到第 1 名）</h3>
+    <div id="podium" style="display:grid;gap:10px;margin:10px 0"></div>
+    <div class="trow"><button class="btn" onclick="revealNext()">🎉 揭晓下一名</button><button class="btn g" onclick="revealAll()">全部显示</button><button class="btn g" onclick="revealN=0;render()">重新揭晓</button></div>
+  </div>
+  <div class="card final" id="champ"></div>
+  <div class="card"><h3>🎙️ 颁奖主持词</h3>
+    <div class="script">“经过四轮激烈的比拼，最终的冠军是——（停顿）——<b>XX 队！</b>恭喜！也谢谢每一位同事的投入，今天大家都是最棒的！最后我们用刚才的抢镜合影作为今天的纪念照！”</div>
+    <h3 style="margin-top:10px">🎁 趣味奖（可选）</h3>
+    <ul><li>🎭 最佳表演奖（模仿秀）</li><li>🦢 最佳大鹅奖（套圈）</li><li>🧠 最强大脑奖（接龙）</li><li>📸 最佳抢镜奖（合影）</li></ul>
+  </div>
+</section>
+</main>
+</div>
+
+<script>
+const T=[{k:'h',n:'♥ 红桃',r:1},{k:'s',n:'♠ 黑桃',r:0},{k:'c',n:'♣ 梅花',r:0},{k:'d',n:'♦ 方块',r:1}];
+const TOPICS={"h":["三个字的男明星","水果","中国的省份和直辖市","汽车品牌","金庸小说人物"],"s":["三个字的女明星","蔬菜","中国的城市（地级市）","手机品牌","西游记里的人物或妖怪"],"c":["动物","零食","国家名","运动品牌","三国演义里的人物"],"d":["周杰伦的歌","海鲜","带数字的成语","饮料或奶茶品牌","奥运会比赛项目"]};
+const SETS=[["泰坦尼克号|船头张开双臂“我在飞”","西游记|孙悟空手搭凉棚看远方","甄嬛传|华妃“贱人就是矫情”","狂飙|高启强在菜市场卖鱼","流浪地球|推着巨大的发动机前进","哈利·波特|骑扫帚、举魔杖念咒","功夫|包租婆“狮吼功”","还珠格格|小燕子荡秋千","唐人街探案|秦风闭眼推理","让子弹飞|骑马、“让子弹飞一会儿”","霸王别姬|程蝶衣唱戏","小猪佩奇|在泥坑里跳","蜘蛛侠|手腕吐丝、飞檐走壁","红楼梦|林黛玉葬花","战狼|冷锋徒手战斗"],["大话西游|至尊宝“曾经有一份真挚的爱情”","武林外传|佟掌柜“额滴神啊”","黑客帝国|下腰慢动作躲子弹","狮子王|把小狮子高高举起","三体|叶文洁按下发射按钮","熊出没|光头强拿电锯砍树","新白娘子传奇|西湖边借伞","三国演义|桃园三结义","阿甘正传|一直跑、一直跑","喜羊羊与灰太狼|灰太狼“我一定会回来的”","猫和老鼠|猫追老鼠被平底锅拍扁","人在囧途|火车上喝牛奶","你好，李焕英|穿越回去见年轻的妈妈","奥特曼|双手交叉发射光波","少年派的奇幻漂流|小船上和老虎对峙"],["琅琊榜|梅长苏运筹帷幄、咳嗽","泰囧|王宝强做葱油饼","热辣滚烫|打拳逆袭","冰雪奇缘|艾莎唱歌挥手造冰","少林足球|用功夫踢足球","水浒传|武松打虎","超人|单拳向前飞上天","神雕侠侣|杨过和小龙女在古墓练功","哪吒之魔童降世|踩风火轮、“我命由我不由天”","济公|摇着破扇子、喝酒","加勒比海盗|杰克船长歪歪扭扭走路","疯狂动物城|树懒“闪电”慢动作办事","美人鱼|人鱼在地上用尾巴挪动","唐伯虎点秋香|华府里扫地、对对联","金刚|大猩猩捶胸爬高楼"],["西虹市首富|拼命花钱","长津湖|雪地里啃冻土豆","庆余年|范闲在宴会上背诗","天龙八部|乔峰降龙十八掌","指环王|咕噜“我的宝贝”","钢铁侠|一件件穿上战衣","名侦探柯南|推眼镜“真相只有一个”","灌篮高手|樱木花道“左手只是辅助”投篮","天线宝宝|“抱抱”","葫芦娃|“爷爷！爷爷！”救爷爷","夏洛特烦恼|“马冬梅？马什么梅？”","满江红|奔跑、念诗","盗梦空间|转陀螺","侏罗纪公园|被恐龙追着跑","鱿鱼游戏|“一二三木头人”"]];
+const POOL={
+ q:['你家乡有什么必吃的东西？','最近一次让你开心的小事是什么？','如果明天放假一天，你会去干嘛？','你手机里用得最多的 App 是哪个？','你有什么别人不知道的小技能？','最近在追什么剧，或者在听什么歌？','你最想去的旅行目的地是哪里？','早饭一般吃什么？','你最喜欢的季节是哪个？为什么？','周末最常做的一件事是什么？','如果可以拥有一个超能力，你选什么？','你小时候的梦想是什么？'],
+ s1:['《泰坦尼克号》船头张开双臂“我在飞”','《西游记》孙悟空手搭凉棚看远方','《甄嬛传》华妃“贱人就是矫情”','《还珠格格》小燕子荡秋千','《大话西游》“曾经有一份真挚的爱情……”','《让子弹飞》“让子弹飞一会儿”','《喜羊羊与灰太狼》灰太狼“我一定会回来的”','《新白娘子传奇》白娘子和许仙西湖借伞'],
+ s2:['《狂飙》高启强在菜市场卖鱼','《流浪地球》“北京第三区交通委提醒您……”','《唐人街探案》秦风推理','《武林外传》佟掌柜“额滴神啊”','《哈利·波特》举起魔杖念咒语','《泰囧》王宝强做葱油饼','《琅琊榜》梅长苏运筹帷幄'],
+ s3:['《黑客帝国》下腰躲子弹（慢动作）','《霸王别姬》程蝶衣唱戏','《三体》叶文洁按下发射按钮','《热辣滚烫》打拳逆袭','《功夫》包租婆“狮吼功”','《狮子王》辛巴被高高举起']
+
+};
+// 存储
+let revealN=0;
+let st;const KEY='teamgame_host_v1';
+function def(){return{names:{h:'红桃队',s:'黑桃队',c:'梅花队',d:'方块队'},r1:{h:0,s:0,c:0,d:0},r2:{h:'',s:'',c:'',d:''},r3:{h:['','',''],s:['','',''],c:['','',''],d:['','','']},r3used:{h:[],s:[],c:[],d:[]},r4:{h:['',''],s:['',''],c:['',''],d:['','']},used:{},r1c:{h:'',s:'',c:'',d:''},r1i:{h:0,s:0,c:0,d:0},r1log:{h:[],s:[],c:[],d:[]},r1set:{h:0,s:1,c:2,d:3}};}
+try{st=JSON.parse(localStorage.getItem(KEY))||def();}catch(e){st=def();}
+if(!st||typeof st!=='object'||!st.r1){st=def();}
+if(!st.r4||!Array.isArray(st.r4.h)){st.r4={h:['',''],s:['',''],c:['',''],d:['','']};}
+if(!st.r3||!Array.isArray(st.r3.h)){st.r3={h:['','',''],s:['','',''],c:['','',''],d:['','','']};st.r3used={h:[],s:[],c:[],d:[]};}
+if(!st.r1c){st.r1c={h:'',s:'',c:'',d:''};st.r1i={h:0,s:0,c:0,d:0};st.r1log={h:[],s:[],c:[],d:[]};st.r1set={h:0,s:1,c:2,d:3};}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}render();}
+function resetAll(){if(confirm('确定清空所有分数？')){st=def();save();}}
+const num=v=>{const n=parseFloat(v);return isNaN(n)?0:n;};
+function rankPts(obj,pts){ // obj: k->value ('' = 未录入)
+  const out={};const ks=T.map(t=>t.k).filter(k=>obj[k]!==''&&obj[k]!=null);
+  T.forEach(t=>out[t.k]=0);
+  ks.forEach(k=>{const better=ks.filter(j=>num(obj[j])>num(obj[k])).length;out[k]=pts[better]||0;});
+  return out;
+}
+function scores(){
+  const r3sum={};T.forEach(({k})=>{r3sum[k]=st.r3[k].every(v=>v===''||v==null)?'':st.r3[k].reduce((x,y)=>x+num(y),0);});const r3p=rankPts(r3sum,[4,3,2,1]);
+  const r1p=rankPts(st.r1c,[4,3,2,1]),r2b=rankPts(st.r2,[4,3,2,1]);const r4sum={};T.forEach(({k})=>{r4sum[k]=st.r4[k].every(v=>v===''||v==null)?'':st.r4[k].reduce((x,y)=>x+num(y),0);});const r4=rankPts(r4sum,[4,3,2,1]);const o={};
+  T.forEach(({k})=>{o[k]={r1:r1p[k],r2:r2b[k],r3:r3p[k],r4:r4[k]};o[k].tot=o[k].r1+o[k].r2+o[k].r3+o[k].r4;});
+  return{o,r1p,r2b,r4,r3sum,r4sum};
+}
+const lbl=t=>`<span class="${t.r?'r':''}">${t.n.split(' ')[0]} ${esc(st.names[t.k])}</span>`;
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function render(){
+  const {o,r1p,r2b,r4,r3sum,r4sum}=scores();const max=Math.max(...T.map(t=>o[t.k].tot));
+  document.getElementById('board').innerHTML=T.map(t=>`<div class="chip ${t.r?'r':''} ${max>0&&o[t.k].tot===max?'lead':''}">${t.n.split(' ')[0]} ${esc(st.names[t.k])}<span class="n">${o[t.k].tot}</span></div>`).join('');
+  // 队名
+  document.getElementById('nameTbl').innerHTML='<tr><th>花色</th><th>队名</th></tr>'+T.map(t=>`<tr><td class="${t.r?'r':''}">${t.n}</td><td><input style="width:100%;font:inherit;padding:4px;border:1px solid var(--border);border-radius:6px" value="${esc(st.names[t.k])}" onchange="st.names['${t.k}']=this.value||'${t.n.split(' ')[1]}队';save()"></td></tr>`).join('');
+  // 第一轮快捷
+  const inp=(path,k)=>`<span class="sc"><input type="number" min="0" value="${st[path][k]}" onchange="st['${path}']['${k}']=this.value;save()"></span>`;
+  document.getElementById('r1Tbl').innerHTML='<tr><th>队伍</th><th>题库</th><th>答对</th><th>得分</th></tr>'+T.map(t=>`<tr><td>${lbl(t)}</td><td>第 ${st.r1set[t.k]+1} 套</td><td>${st.r1c[t.k]===''?'—':st.r1c[t.k]}</td><td><b>${r1p[t.k]}</b></td></tr>`).join('');
+  r1Render();
+  document.getElementById('r2Tbl').innerHTML='<tr><th>队伍</th><th>接圈数</th><th>得分</th></tr>'+T.map(t=>`<tr><td>${lbl(t)}</td><td>${inp('r2',t.k)}</td><td><b>${o[t.k].r2}</b></td></tr>`).join('');
+  document.getElementById('r3Tbl').innerHTML='<tr><th>队伍</th><th>主题 1</th><th>主题 2</th><th>主题 3</th><th>合计</th><th>得分</th></tr>'+T.map(t=>`<tr><td>${lbl(t)}</td>${[0,1,2].map(j=>`<td><span class="sc"><input type="number" min="0" value="${st.r3[t.k][j]}" onchange="st.r3['${t.k}'][${j}]=this.value;save()"></span></td>`).join('')}<td>${r3sum[t.k]===''?'—':r3sum[t.k]}</td><td><b>${o[t.k].r3}</b></td></tr>`).join('');
+  r3Render();
+  document.getElementById('r4Tbl').innerHTML='<tr><th>队伍</th><th>第一轮</th><th>第二轮</th><th>合计</th><th>得分</th></tr>'+T.map(t=>`<tr><td>${lbl(t)}</td>${[0,1].map(j=>`<td><span class="sc"><input type="number" min="0" value="${st.r4[t.k][j]}" onchange="st.r4['${t.k}'][${j}]=this.value;save()"></span></td>`).join('')}<td>${r4sum[t.k]===''?'—':r4sum[t.k]}</td><td><b>${r4[t.k]}</b></td></tr>`).join('');
+  const sorted=[...T].sort((a,b)=>o[b.k].tot-o[a.k].tot);
+  document.getElementById('totTbl').innerHTML='<tr><th>排名</th><th>队伍</th><th>模仿秀</th><th>套圈</th><th>接龙</th><th>抢镜</th><th>总分</th></tr>'+sorted.map(t=>{const rk=T.filter(x=>o[x.k].tot>o[t.k].tot).length+1;return `<tr class="${rk===1&&max>0?'rank1':''}"><td>${['🥇','🥈','🥉','4'][rk-1]}</td><td>${lbl(t)}</td><td>${o[t.k].r1}</td><td>${o[t.k].r2}</td><td>${o[t.k].r3}</td><td>${o[t.k].r4}</td><td><b>${o[t.k].tot}</b></td></tr>`;}).join('');
+  const champs=T.filter(t=>max>0&&o[t.k].tot===max);
+  document.getElementById('champ').innerHTML=champs.length?`🏆 当前冠军：${champs.map(lbl).join(' & ')}（${max} 分）`:'还没有分数';
+  // 最终排名揭晓（并列同名次）
+  const rk=t=>T.filter(x=>o[x.k].tot>o[t.k].tot).length+1;
+  const asc=[...sorted].reverse();const medal=['🥇 冠军','🥈 亚军','🥉 季军','第 4 名'];
+  const sz=['clamp(20px,6vw,30px)','clamp(17px,5vw,24px)','clamp(16px,4.5vw,20px)','clamp(15px,4vw,18px)'];
+  document.getElementById('podium').innerHTML=asc.map((t,i)=>{const r=rk(t);const shown=i<revealN;
+    return `<div style="display:flex;align-items:center;gap:14px;padding:12px 16px;border-radius:10px;border:1px solid var(--border);background:${shown&&r===1?'#fff3bf':'#f8f9fa'};font-size:${sz[r-1]}">
+    <b style="min-width:80px;white-space:nowrap">${medal[r-1]}</b><span style="flex:1">${shown?lbl(t):'❓ ？？？'}</span><b style="font-family:Consolas,monospace">${shown?o[t.k].tot+' 分':''}</b></div>`;}).reverse().join('');
+  document.getElementById('champ').style.display=revealN>=4?'block':'none';
+  document.getElementById('totTbl').parentElement.style.display=revealN>=4?'block':'none';
+  document.getElementById('board').style.visibility=(document.getElementById('s7').classList.contains('on')&&revealN<4)?'hidden':'visible';
+}
+let r1Team='h',r1Hidden=false;
+function r1Render(){const k=r1Team,set=SETS[st.r1set[k]],i=st.r1i[k];
+  document.getElementById('r1Teams').innerHTML=T.map(t=>`<button class="btn ${t.k===k?'':'g'} s" onclick="r1Team='${t.k}';r1Hidden=false;render()">${t.n.split(' ')[0]} ${esc(st.names[t.k])}</button>`).join('');
+  const card=i<set.length?set[i].split('|'):null;
+  document.getElementById('r1Box').innerHTML=`<p class="muted" style="text-align:center;margin:8px 0 0">题库：<select onchange="st.r1set['${k}']=+this.value;save()">${SETS.map((_,j)=>`<option value="${j}" ${j===st.r1set[k]?'selected':''}>第 ${j+1} 套</option>`).join('')}</select> · 第 ${Math.min(i+1,set.length)} / ${set.length} 题 · 已答对 <b>${num(st.r1c[k])}</b></p>
+  <div class="draw" style="flex-direction:column">${r1Hidden?'（已遮住）':card?`<div>《${card[0]}》</div><div style="font-size:15px;font-weight:400;color:var(--sub);margin-top:4px">${card[1]}</div>`:'🎉 本套题已全部用完'}</div>
+  <div class="trow"><button class="btn" style="background:var(--ok)" onclick="r1Act(1)" ${card?'':'disabled'}>✓ 答对</button><button class="btn g" onclick="r1Act(0)" ${card?'':'disabled'}>跳过</button><button class="btn g" onclick="r1Undo()">↩ 撤销</button><button class="btn g" onclick="r1Hidden=!r1Hidden;render()">${r1Hidden?'显示':'遮住'}</button></div>`;}
+function r1Act(ok){const k=r1Team;if(st.r1i[k]>=SETS[st.r1set[k]].length)return;st.r1c[k]=num(st.r1c[k])+ok;st.r1log[k].push(ok);st.r1i[k]++;r1Hidden=false;save();}
+function r1Undo(){const k=r1Team;if(!st.r1log[k].length)return;const ok=st.r1log[k].pop();st.r1i[k]--;st.r1c[k]=num(st.r1c[k])-ok;if(!st.r1log[k].length)st.r1c[k]='';save();}
+let r3Team='h';
+function r3Render(){const k=r3Team,used=st.r3used[k];
+  document.getElementById('r3Teams').innerHTML=T.map(t=>`<button class="btn ${t.k===k?'':'g'} s" onclick="r3Team='${t.k}';document.getElementById('tDraw').textContent='点下方主题开始';render()">${t.n.split(' ')[0]} ${esc(st.names[t.k])}</button>`).join('');
+  document.getElementById('r3Topics').innerHTML='<p class="muted" style="text-align:center;margin:0">已用 '+used.length+' / 3 个主题</p>'+TOPICS[k].map((tp,j)=>{const u=used.includes(j);return `<button class="btn ${u?'g':''}" style="${u?'opacity:.5;text-decoration:line-through':''}" onclick="r3Pick(${j})">${tp}</button>`;}).join('');}
+function r3Pick(j){const k=r3Team,used=st.r3used[k];if(!used.includes(j)){if(used.length>=3){alert('这一队已经用了 3 个主题');return;}used.push(j);}save();document.getElementById('tDraw').textContent=TOPICS[k][j];}
+function revealNext(){if(revealN<4){revealN++;render();}}
+function revealAll(){revealN=4;render();}
+// 抽卡
+function drawFrom(p,id,noRepeat){
+  const pool=POOL[p];st.used[p]=st.used[p]||[];
+  let avail=pool.filter(x=>!st.used[p].includes(x));
+  if(!avail.length){st.used[p]=[];avail=pool.slice();}
+  const pick=avail[Math.floor(Math.random()*avail.length)];st.used[p].push(pick);save();
+  document.getElementById(id).textContent=pick;
+}
+function hide(id){document.getElementById(id).textContent='（已遮住）';}
+// 计时器
+document.querySelectorAll('[data-timer]').forEach(el=>{
+  const presets=el.dataset.timer.split(',').map(Number);let left=presets[presets.length-1],iv=null;
+  el.innerHTML=`<div class="timer">0:00</div><div class="trow">${presets.map(p=>`<button class="btn g" data-s="${p}">${p}秒</button>`).join('')}<button class="btn" data-a="go">▶ 开始</button><button class="btn g" data-a="pause">⏸ 暂停</button></div>`;
+  const d=el.querySelector('.timer');
+  const show=()=>{d.textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');d.classList.toggle('low',left<=10);};
+  const beep=()=>{try{const a=new (window.AudioContext||window.webkitAudioContext)();const o=a.createOscillator();o.connect(a.destination);o.frequency.value=880;o.start();setTimeout(()=>{o.stop();a.close();},700);}catch(e){}};
+  const stop=()=>{clearInterval(iv);iv=null;};
+  el.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{stop();left=+b.dataset.s;show();});
+  el.querySelector('[data-a=go]').onclick=()=>{if(iv)return;if(left<=0)left=presets[presets.length-1];iv=setInterval(()=>{left--;show();if(left<=0){stop();beep();}},1000);};
+  el.querySelector('[data-a=pause]').onclick=stop;show();
+});
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#nav button,.page').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on');document.getElementById(b.dataset.p).classList.add('on');window.scrollTo(0,0);
+  render();
+});
+render();
+</script>
+</body>
+</html>
