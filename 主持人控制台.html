@@ -17,6 +17,7 @@ body{margin:0;background:var(--bg);font-family:var(--font);color:var(--text);lin
 .chip.lead{outline:3px solid #fcc419}
 .wrap{display:grid;grid-template-columns:200px 1fr;min-height:calc(100vh - 60px)}
 aside{background:var(--card);border-right:1px solid var(--border);padding:12px 8px}
+aside button br{display:none}
 aside button{display:block;width:100%;text-align:left;border:0;background:transparent;padding:10px 12px;border-radius:8px;font:inherit;font-size:14px;cursor:pointer;color:var(--sub);margin-bottom:2px}
 aside button.on{background:#fff4e6;color:var(--primary);font-weight:700}
 main{padding:18px 22px 40px;max-width:1100px}
@@ -46,13 +47,14 @@ th:first-child,td:first-child{text-align:left}
 .final{font-size:28px;text-align:center;padding:16px}
 .tw{overflow-x:auto}
 @media(max-width:700px){
+  aside button br{display:inline}
   .top{position:sticky;top:0;z-index:10;padding:8px 10px;gap:6px}
   .top h1{font-size:15px;flex:0 0 100%}
   .board{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;width:100%}
   .chip{min-width:0;padding:3px 4px;font-size:12px}.chip .n{display:block;margin:0;font-size:18px}
   .wrap{display:block}
-  aside{position:sticky;top:84px;z-index:9;padding:6px;gap:4px;border-right:0;border-bottom:1px solid var(--border)}
-  aside button{padding:9px 12px;font-size:13px;white-space:nowrap}
+  aside{position:sticky;top:84px;z-index:9;padding:4px;gap:2px;border-right:0;border-bottom:1px solid var(--border);display:grid;grid-template-columns:repeat(7,1fr);overflow:visible}
+  aside button{padding:6px 0;font-size:12px;line-height:1.3;text-align:center;white-space:nowrap}
   main{padding:12px 10px 60px}
   h2{font-size:18px}
   .card{padding:12px}
@@ -71,24 +73,24 @@ th:first-child,td:first-child{text-align:left}
 </div>
 <div class="wrap">
 <aside id="nav">
-  <button class="on" data-p="s0">📋 流程总览</button>
-  <button data-p="s1">🏐 破冰 & 🃏 分组</button>
-  <button data-p="s3">🎬 第一轮 · 模仿秀</button>
-  <button data-p="s4">🦢 第二轮 · 套圈</button>
-  <button data-p="s5">🔥 第三轮 · 主题接龙</button>
-  <button data-p="s6">📸 压轴 · 抢镜</button>
-  <button data-p="s7">🏆 总分 & 颁奖</button>
+  <button class="on" data-p="s0">📋<br>总览</button>
+  <button data-p="s1">🏐<br>预热</button>
+  <button data-p="s3">🎬<br>模仿秀</button>
+  <button data-p="s4">🦢<br>套圈</button>
+  <button data-p="s5">🔥<br>接龙</button>
+  <button data-p="s6">📸<br>抢镜</button>
+  <button data-p="s7">🏆<br>颁奖</button>
 </aside>
 <main>
 
 <!-- 总览 -->
 <section class="page on" id="s0">
-  <h2>📋 流程总览（约 100 分钟）</h2>
+  <h2>📋 流程总览（约 110 分钟）</h2>
   <div class="card"><table>
     <tr><th>环节</th><th>内容</th><th>时长</th><th>是否计分</th></tr>
-    <tr><td>破冰</td><td>抛球问答</td><td>5 分钟</td><td>—</td></tr>
+    <tr><td>预热</td><td>抛球问答</td><td>5 分钟</td><td>—</td></tr>
     <tr><td>分组</td><td>抽扑克按花色分 4 队</td><td>5 分钟</td><td>—</td></tr>
-    <tr><td>第一轮</td><td>影视名场面模仿秀</td><td>20 分钟</td><td>✅</td></tr>
+    <tr><td>第一轮</td><td>影视名场面模仿秀</td><td>25 分钟</td><td>✅</td></tr>
     <tr><td>第二轮</td><td>大头鹅套圈</td><td>20 分钟</td><td>✅</td></tr>
     <tr><td>第三轮</td><td>主题接龙挑战</td><td>25 分钟</td><td>✅</td></tr>
     <tr><td>压轴</td><td>抢镜大作战（两轮）</td><td>15 分钟</td><td>✅</td></tr>
@@ -97,7 +99,7 @@ th:first-child,td:first-child{text-align:left}
   <div class="card"><h3>✅ 开场前检查</h3><ul>
     <li>扑克：红桃、黑桃、梅花、方块四种花色，按当天实际人数准备，每种花色 4-6 张（总张数 = 到场人数），洗好</li>
     <li>软球 1 个、大头鹅帽子 1 顶、透明护目眼镜 1 副（“鹅”戴，防止圈打到眼睛）、套圈 15 个、投掷线胶带</li>
-    <li>场景卡 / 主题卡（本页可直接随机抽）、投屏、音箱</li>
+    <li>模仿秀题库 / 接龙主题（本页可直接使用）、投屏、音箱</li>
     <li>固定拍照手机 + 三脚架，拍摄区胶带已贴好</li>
     <li>助手：1 位计时计分、2 位捡圈员、1 位接龙记录员</li>
   </ul></div>
@@ -107,9 +109,9 @@ th:first-child,td:first-child{text-align:left}
   </div>
 </section>
 
-<!-- 破冰 -->
+<!-- 预热 -->
 <section class="page" id="s1">
-  <h2>🏐 破冰 · 抛球问答（5 分钟）</h2>
+  <h2>🏐 预热 · 抛球问答（5 分钟）</h2>
   <div class="grid">
   <div>
     <div class="card"><h3>🎙️ 主持词</h3>
@@ -144,20 +146,20 @@ th:first-child,td:first-child{text-align:left}
 
 <!-- 第一轮 -->
 <section class="page" id="s3">
-  <h2>🎬 第一轮 · 影视名场面模仿秀（20 分钟）</h2>
+  <h2>🎬 第一轮 · 影视名场面模仿秀（约 25 分钟）</h2>
   <div class="grid">
   <div>
     <div class="card"><h3>🎙️ 主持词</h3>
-      <div class="script">“第一轮——影视名场面模仿秀！每队轮流上场，<b>每次只派 1 个人表演</b>，其他队友来猜。表演的人看手机上的题目，用动作、表情、台词来演，<b>不许说出片名和角色名</b>。中途演不下去了，<b>随时可以换一个队友上来接着演</b>。<b>只要猜对片名就算答对！</b>每队有 3 分钟，猜对越多越好，最后按答对数量排名：第一名 4 分，第二名 3 分，第三名 2 分，第四名 1 分！”</div>
+      <div class="script">“第一轮——影视名场面模仿秀！每队轮流上场，<b>每次只派 1 个人表演</b>，其他队友来猜。表演的人看手机上的题目，用动作、表情、台词来演，<b>不许说出片名和角色名</b>。中途演不下去了，<b>随时可以换一个队友上来接着演</b>。<b>只要猜对片名就算答对！</b>每队有 5 分钟，猜对越多越好，最后按答对数量排名：第一名 4 分，第二名 3 分，第三名 2 分，第四名 1 分！”</div>
     </div>
     <div class="card"><h3>流程</h3><ol>
       <li>按 ♥ → ♠ → ♣ → ♦ 顺序上场，每队用自己的一套题库（各 15 题）</li>
       <li>右侧选好当前队伍，把手机交给表演者看题</li>
-      <li>开始计时 3 分钟，猜对点「✓ 答对」，演不出来点「跳过」</li>
+      <li>开始计时 5 分钟，猜对点「✓ 答对」，演不出来点「跳过」</li>
       <li>换人表演不用暂停计时，手机直接交给下一个人</li>
       <li>表演者说出片名或角色名：本题作废，点「跳过」</li>
     </ol>
-    <p class="muted">⚠️ 每队时长 3 分钟是我设的默认值，可按现场情况调整，四队保持一致即可。</p></div>
+    </div>
     <div class="card"><h3>📝 答对数 & 排名得分</h3><table id="r1Tbl"></table>
       <p class="muted">按答对数排名得 4 / 3 / 2 / 1 分，答对数相同则并列</p></div>
   </div>
@@ -166,7 +168,7 @@ th:first-child,td:first-child{text-align:left}
       <div class="trow" id="r1Teams"></div>
       <div id="r1Box"></div>
     </div>
-    <div class="card"><h3>⏱️ 计时器</h3><div data-timer="180"></div></div>
+    <div class="card"><h3>⏱️ 计时器</h3><div data-timer="300"></div></div>
   </div>
   </div>
 </section>
@@ -177,7 +179,7 @@ th:first-child,td:first-child{text-align:left}
   <div class="grid">
   <div>
     <div class="card"><h3>🎙️ 主持词</h3>
-      <div class="script">“第二轮——大头鹅套圈！每队选一位同事戴上我们的大头鹅帽子当‘鹅’，其他队友站在线后面轮流投掷，<b>每队共计 15 个圈</b>，限时 90 秒。<b>鹅可以扭头、弯腰去接，但脚不能离开原地！</b>挂在脖子上的才算，掉地上的不算。最后按接到的圈数排名：第一名 4 分，第二名 3 分，第三名 2 分，第四名 1 分！”</div>
+      <div class="script">“第二轮——大头鹅套圈！每队选一位同事戴上我们的大头鹅帽子当‘鹅’，其他队友站在线后面轮流投掷，<b>每队共计 15 个圈</b>，限时 3 分钟。<b>鹅可以扭头、弯腰去接，但脚不能离开原地！</b>挂在脖子上的才算，掉地上的不算。最后按接到的圈数排名：第一名 4 分，第二名 3 分，第三名 2 分，第四名 1 分！”</div>
     </div>
     <div class="card"><h3>换场流程（帽子和圈都只有一套）</h3><ol>
       <li>开始前清点圈数 = 15</li>
@@ -189,7 +191,7 @@ th:first-child,td:first-child{text-align:left}
     </div>
   </div>
   <div>
-    <div class="card"><h3>⏱️ 计时器</h3><div data-timer="90"></div></div>
+    <div class="card"><h3>⏱️ 计时器</h3><div data-timer="180"></div></div>
     <div class="card"><h3>📝 接圈数（自动排名计分）</h3>
       <table id="r2Tbl"></table>
       <p class="muted">按接圈数排名得 4 / 3 / 2 / 1 分，圈数本身不计分，同数并列</p>
@@ -344,7 +346,7 @@ function r1Render(){const k=r1Team,set=SETS[st.r1set[k]],i=st.r1i[k];
   document.getElementById('r1Teams').innerHTML=T.map(t=>`<button class="btn ${t.k===k?'':'g'} s" onclick="r1Team='${t.k}';r1Hidden=false;render()">${t.n.split(' ')[0]} ${esc(st.names[t.k])}</button>`).join('');
   const card=i<set.length?set[i].split('|'):null;
   document.getElementById('r1Box').innerHTML=`<p class="muted" style="text-align:center;margin:8px 0 0">题库：<select onchange="st.r1set['${k}']=+this.value;save()">${SETS.map((_,j)=>`<option value="${j}" ${j===st.r1set[k]?'selected':''}>第 ${j+1} 套</option>`).join('')}</select> · 第 ${Math.min(i+1,set.length)} / ${set.length} 题 · 已答对 <b>${num(st.r1c[k])}</b></p>
-  <div class="draw" style="flex-direction:column">${r1Hidden?'（已遮住）':card?`<div>《${card[0]}》</div><div style="font-size:15px;font-weight:400;color:var(--sub);margin-top:4px">${card[1]}</div>`:'🎉 本套题已全部用完'}</div>
+  <div class="draw" style="flex-direction:column">${r1Hidden?'（已遮住）':card?`<div>《${card[0]}》</div>`:'🎉 本套题已全部用完'}</div>
   <div class="trow"><button class="btn" style="background:var(--ok)" onclick="r1Act(1)" ${card?'':'disabled'}>✓ 答对</button><button class="btn g" onclick="r1Act(0)" ${card?'':'disabled'}>跳过</button><button class="btn g" onclick="r1Undo()">↩ 撤销</button><button class="btn g" onclick="r1Hidden=!r1Hidden;render()">${r1Hidden?'显示':'遮住'}</button></div>`;}
 function r1Act(ok){const k=r1Team;if(st.r1i[k]>=SETS[st.r1set[k]].length)return;st.r1c[k]=num(st.r1c[k])+ok;st.r1log[k].push(ok);st.r1i[k]++;r1Hidden=false;save();}
 function r1Undo(){const k=r1Team;if(!st.r1log[k].length)return;const ok=st.r1log[k].pop();st.r1i[k]--;st.r1c[k]=num(st.r1c[k])-ok;if(!st.r1log[k].length)st.r1c[k]='';save();}
@@ -367,7 +369,7 @@ function hide(id){document.getElementById(id).textContent='（已遮住）';}
 // 计时器
 document.querySelectorAll('[data-timer]').forEach(el=>{
   const presets=el.dataset.timer.split(',').map(Number);let left=presets[presets.length-1],iv=null;
-  el.innerHTML=`<div class="timer">0:00</div><div class="trow">${presets.map(p=>`<button class="btn g" data-s="${p}">${p}秒</button>`).join('')}<button class="btn" data-a="go">▶ 开始</button><button class="btn g" data-a="pause">⏸ 暂停</button></div>`;
+  el.innerHTML=`<div class="timer">0:00</div><div class="trow">${presets.map(p=>`<button class="btn g" data-s="${p}">${p>=60?p/60+'分钟':p+'秒'}</button>`).join('')}<button class="btn" data-a="go">▶ 开始</button><button class="btn g" data-a="pause">⏸ 暂停</button></div>`;
   const d=el.querySelector('.timer');
   const show=()=>{d.textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');d.classList.toggle('low',left<=10);};
   const beep=()=>{try{const a=new (window.AudioContext||window.webkitAudioContext)();const o=a.createOscillator();o.connect(a.destination);o.frequency.value=880;o.start();setTimeout(()=>{o.stop();a.close();},700);}catch(e){}};
