@@ -485,6 +485,15 @@
       <button class="btn ghost" id="clearBtn" type="button" style="color:var(--danger); margin-top:14px">🗑️ 清空所有记录</button>
     </div>
     <div class="card">
+      <h2>✏️ 重命名动作</h2>
+      <div class="hint" style="margin-top:0">名字写错了？选一个已有动作，改成正确的名字，会同步更新所有历史记录、计划和模板里的这个动作。</div>
+      <label>要改的动作</label>
+      <select id="renameFrom"></select>
+      <label>改成（新名字）</label>
+      <input type="text" id="renameTo" placeholder="输入正确的动作名">
+      <button class="btn green" id="renameBtn" type="button" style="margin-top:12px">重命名并同步更新</button>
+    </div>
+    <div class="card">
       <h2>🔥 强度周期 (RIR)</h2>
       <div class="hint" id="cycleInfoSet" style="margin-top:0"></div>
       <button class="btn ghost" id="cycleReset" type="button">本周期从本周重新开始</button>
@@ -2373,6 +2382,42 @@ $('swapSave').onclick=()=>{
   toast(loaded ? '已改动作 · 带出上次重量' : '已改动作');
 };
 window.planRenameItem=planRenameItem;
+
+/* ================= 全局重命名动作 ================= */
+function allKnownExercises(){
+  const set=new Set();
+  (DB.logs||[]).forEach(l=>{ if(l.exercise)set.add(l.exercise); });
+  if(DB.plan&&DB.plan.items)DB.plan.items.forEach(it=>{ if(it.exercise)set.add(it.exercise); });
+  (DB.templates||[]).forEach(t=>(t.items||[]).forEach(it=>{ if(it.exercise)set.add(it.exercise); }));
+  return [...set].sort((a,b)=>a.localeCompare(b,'zh'));
+}
+function renderRenameSelect(){
+  const sel=$('renameFrom'); if(!sel)return;
+  const cur=sel.value; const exs=allKnownExercises();
+  sel.innerHTML=exs.length?exs.map(e=>`<option>${e}</option>`).join(''):'<option value="">暂无动作</option>';
+  if(exs.includes(cur))sel.value=cur;
+}
+function renameExerciseEverywhere(from,to){
+  let n=0;
+  (DB.logs||[]).forEach(l=>{ if(l.exercise===from){ l.exercise=to; n++; } });
+  if(DB.plan&&DB.plan.items)DB.plan.items.forEach(it=>{ if(it.exercise===from){ it.exercise=to; n++; } });
+  (DB.templates||[]).forEach(t=>(t.items||[]).forEach(it=>{ if(it.exercise===from){ it.exercise=to; n++; } }));
+  save(DB);
+  return n;
+}
+if($('renameBtn')) $('renameBtn').onclick=()=>{
+  const from=($('renameFrom').value||'').trim();
+  const to=($('renameTo').value||'').trim();
+  if(!from){ toast('请选择要改的动作'); return; }
+  if(!to){ toast('请输入新名字'); return; }
+  if(from===to){ toast('新名字和原来一样'); return; }
+  if(!confirm('确定把「'+from+'」全部改名为「'+to+'」吗？\n会同步更新所有历史记录、计划和模板，不可撤销。'))return;
+  const n=renameExerciseEverywhere(from,to);
+  $('renameTo').value='';
+  refreshAll(); renderPlan(); renderTemplates();
+  toast('已重命名 · 更新了 '+n+' 处');
+};
+
 function planAddSetToItem(ii){
   const it=DB.plan.items[ii]; if(!it||it.type==='cardio')return;
   const last=it.sets[it.sets.length-1]||{w:0,r:8};
@@ -2532,7 +2577,7 @@ function switchView(name){
   if(name==='progress'){renderWeekReport();renderMeasures();renderPeriod();renderProgOverview();renderProgMode();renderProgSelect();renderRangeChips();drawChart();renderWeekVol();renderPRFilter();renderPRList();renderBalRange();renderBalance()}
   if(name==='history')renderHistory();
   if(name==='log')renderCycle();
-  if(name==='settings'){ renderBackupInfo(); renderExpRange(); renderCycleSet(); }
+  if(name==='settings'){ renderBackupInfo(); renderExpRange(); renderCycleSet(); renderRenameSelect(); }
   if(name==='plan'){renderPlanPartChips();renderPlanNewPart();renderPlanExercise();updatePlanForm();renderTemplates();renderPlan();renderCycle();renderPeriodBanner()}
   if(name==='home')renderHome();
   const ft=$('floatTimer');
@@ -2543,7 +2588,7 @@ document.querySelectorAll('.tabbar button').forEach(b=>{ b.onclick=()=>switchVie
 window.switchView=switchView;
 
 /* ================= 刷新 ================= */
-function refreshAll(){renderExerciseSelect();renderHistory();renderProgSelect();renderPRFilter();renderPRList();renderBackupInfo();
+function refreshAll(){renderExerciseSelect();renderHistory();renderProgSelect();renderPRFilter();renderPRList();renderBackupInfo();renderRenameSelect();
   if($('view-progress').classList.contains('active')){renderWeekReport();renderMeasures();renderProgOverview();renderRangeChips();drawChart();renderWeekVol();renderBalRange();renderBalance();}}
 window.delLog=delLog; window.rmSession=rmSession; window.editSession=editSession; window.editHistory=editHistory;
 window.togglePlanSet=togglePlanSet; window.delPlanItem=delPlanItem; window.editPlanNote=editPlanNote;
