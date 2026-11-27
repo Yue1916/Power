@@ -2394,7 +2394,9 @@ function allKnownExercises(){
 function renderRenameSelect(){
   const sel=$('renameFrom'); if(!sel)return;
   const cur=sel.value; const exs=allKnownExercises();
-  sel.innerHTML=exs.length?exs.map(e=>`<option>${e}</option>`).join(''):'<option value="">暂无动作</option>';
+  const rows=exs.map(e=>({ex:e, part:partOfExercise(e)||'其他'}))
+    .sort((a,b)=> a.part.localeCompare(b.part,'zh') || a.ex.localeCompare(b.ex,'zh'));
+  sel.innerHTML=rows.length?rows.map(o=>`<option value="${o.ex}">${o.part} · ${o.ex}</option>`).join(''):'<option value="">暂无动作</option>';
   if(exs.includes(cur))sel.value=cur;
 }
 function renameExerciseEverywhere(from,to){
