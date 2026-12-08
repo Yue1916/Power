@@ -494,6 +494,15 @@
       <button class="btn green" id="renameBtn" type="button" style="margin-top:12px">重命名并同步更新</button>
     </div>
     <div class="card">
+      <h2>🗑️ 删除动作</h2>
+      <div class="hint" style="margin-top:0">把不再用的动作从选项列表里隐藏。只影响新增记录时的下拉选项，不会删除任何历史记录、统计或日历里的数据。</div>
+      <label>要删除的动作</label>
+      <select id="hideFrom"></select>
+      <button class="btn ghost" id="hideBtn" type="button" style="margin-top:12px;color:var(--danger)">从选项中删除</button>
+      <div class="hint" style="margin-top:14px">已隐藏的动作</div>
+      <div id="hiddenList" style="margin-top:6px"></div>
+    </div>
+    <div class="card">
       <h2>🔥 强度周期 (RIR)</h2>
       <div class="hint" id="cycleInfoSet" style="margin-top:0"></div>
       <button class="btn ghost" id="cycleReset" type="button">本周期从本周重新开始</button>
@@ -606,15 +615,15 @@
 /* ================= 数据层 ================= */
 const KEY='strength_log_v1';
 const DEFAULT_PARTS={
-  '胸':['卧推','上斜卧推','哑铃飞鸟','双杠臂屈伸','器械推胸','哑铃平板卧推','蝴蝶机夹胸'],
-  '背':['引体向上','高位下拉','杠铃划船','坐姿划船','硬拉','辅助引体向上','反握高位下拉','绳索面拉','俯身飞鸟','蝴蝶机反向飞鸟','直臂下拉','大剪刀下拉'],
-  '腿':['深蹲','器械倒蹬','箭步蹲','腿屈伸','腿弯举','提踵','龙门架绳索深蹲','犀牛蹲','U型杠铃深蹲','绳索后踢腿','绳索侧踢腿','哈克深蹲'],
-  '臀':['臀冲','硬拉','相扑硬拉','臀桥','哈克深蹲（早安式）','保加利亚单腿蹲','坐姿髋外展','坐姿髋内收','器械倒蹬','器械后蹬腿'],
-  '肩':['站姿推举','哑铃推举','侧平举','前平举','器械推肩','蝴蝶机反向飞鸟','绳索面拉'],
-  '手臂':['杠铃弯举','哑铃弯举','三头下压','窄距卧推','锤式弯举'],
-  '核心':['卷腹','平板支撑','悬垂举腿','俄罗斯转体'],
-  '功能性':['鸟狗','熊爬','农夫行走','行李箱行走','单腿硬拉','半跪抗旋推拉','土耳其起立','登山者','壶铃摇摆','药球砸'],
-  '有氧':['跑步机','户外跑','椭圆机','动感单车','划船机','爬楼机','跳绳']
+  '胸':['哑铃平板卧推','杠铃平板卧推','上斜卧推','上斜哑铃并握推举','蝴蝶机夹胸','下斜夹胸机','器械推胸'],
+  '背':['高位下拉','器械高位下拉','坐姿划船','器械坐姿划船','俯身哑铃划船','T杠划船','龙门架高位划船','硬拉','辅助引体向上','绳索面拉','蝴蝶机反向飞鸟','直臂下压','大剪刀下拉'],
+  '腿':['高杠深蹲','哈克深蹲','U型杠铃深蹲','器械倒蹬','器械坐姿蹬腿','腿屈伸','腿弯举机'],
+  '臀':['硬拉','罗马尼亚硬拉','臀推机','杠铃臀桥','保加利亚单腿蹲','坐姿髋外展','三维髋外展','哈克深蹲（早安式）','器械倒蹬'],
+  '肩':['哑铃推举','哑铃实力推','侧平举','器械推肩','绳索拉弓','绳索面拉','蝴蝶机反向飞鸟'],
+  '手臂':['哑铃弯举','锤式弯举','三头下压','绳索臂屈伸'],
+  '核心':['卷腹','龙门架卷腹','悬垂举腿','平板支撑'],
+  '功能性':['哑铃实力推','高脚杯深蹲推','壶铃摇摆','药球砸','农夫行走','行李箱行走','单腿硬拉','半跪抗旋推拉','土耳其起立','鸟狗','熊爬','登山者'],
+  '有氧':['跑步机','燃脂操','徒步','户外跑','椭圆机','动感单车','划船机','爬楼机','跳绳']
 };
 const CARDIO='有氧';
 function load(){ try{const d=JSON.parse(localStorage.getItem(KEY)); if(d&&d.logs)return d}catch(e){} return {logs:[],lastBackup:null} }
@@ -998,9 +1007,10 @@ function renderParts(){
 }
 function exercisesOfParts(){
   const out=[];
+  const hidden=DB.hiddenEx||[];
   selectedParts.forEach(p=>{
-    (DEFAULT_PARTS[p]||[]).forEach(e=>{ if(!out.includes(e)) out.push(e) });
-    DB.logs.filter(l=>l.part===p).forEach(l=>{ if(!out.includes(l.exercise)) out.push(l.exercise) });
+    (DEFAULT_PARTS[p]||[]).forEach(e=>{ if(!out.includes(e)&&!hidden.includes(e)) out.push(e) });
+    DB.logs.filter(l=>l.part===p).forEach(l=>{ if(!out.includes(l.exercise)&&!hidden.includes(l.exercise)) out.push(l.exercise) });
   });
   return out;
 }
@@ -2127,7 +2137,7 @@ $('importFile').onchange=e=>{
     const _prev=DB; DB=d;
     // 导入文件若不含这些字段，保留设备上现有的，避免被「部分导出」覆盖清空
     ['lastRangeExport','home','period'].forEach(k=>{ if(DB[k]==null && _prev && _prev[k]!=null) DB[k]=_prev[k]; });
-    if(!('lastBackup' in DB))DB.lastBackup=null; if(!DB.plan)DB.plan={items:[]}; if(!DB.templates)DB.templates=[]; if(!DB.measures)DB.measures=[]; if(DB.weekStart==null)DB.weekStart=1; if(!DB.cycleStart)DB.cycleStart=weekStartStr(); ensureHome();
+    if(!('lastBackup' in DB))DB.lastBackup=null; if(!DB.plan)DB.plan={items:[]}; if(!DB.templates)DB.templates=[]; if(!DB.measures)DB.measures=[]; if(!DB.hiddenEx)DB.hiddenEx=[]; if(DB.weekStart==null)DB.weekStart=1; if(!DB.cycleStart)DB.cycleStart=weekStartStr(); ensureHome();
     save(DB); refreshAll(); renderTemplates(); renderPlan(); renderCycle(); renderHome(); toast('导入成功');
   }catch(err){toast('文件格式错误')}};
   r.readAsText(f); e.target.value='';
@@ -2152,9 +2162,10 @@ function renderPlanPartChips(){
 }
 function planExercisesOfParts(){
   const out=[];
+  const hidden=DB.hiddenEx||[];
   planSelectedParts.forEach(p=>{
-    (DEFAULT_PARTS[p]||[]).forEach(e=>{if(!out.includes(e))out.push(e)});
-    DB.logs.filter(l=>l.part===p).forEach(l=>{if(!out.includes(l.exercise))out.push(l.exercise)});
+    (DEFAULT_PARTS[p]||[]).forEach(e=>{if(!out.includes(e)&&!hidden.includes(e))out.push(e)});
+    DB.logs.filter(l=>l.part===p).forEach(l=>{if(!out.includes(l.exercise)&&!hidden.includes(l.exercise))out.push(l.exercise)});
   });
   return out;
 }
@@ -2354,9 +2365,9 @@ function editPlanNote(ii){
 let swapIi=null;
 function planRenameItem(ii){
   const it=DB.plan.items[ii]; if(!it)return; swapIi=ii;
-  const part=it.part; const opts=[];
-  (DEFAULT_PARTS[part]||[]).forEach(e=>{ if(!opts.includes(e))opts.push(e); });
-  DB.logs.filter(l=>l.part===part).forEach(l=>{ if(!opts.includes(l.exercise))opts.push(l.exercise); });
+  const part=it.part; const opts=[]; const hidden=DB.hiddenEx||[];
+  (DEFAULT_PARTS[part]||[]).forEach(e=>{ if(!opts.includes(e)&&!hidden.includes(e))opts.push(e); });
+  DB.logs.filter(l=>l.part===part).forEach(l=>{ if(!opts.includes(l.exercise)&&!hidden.includes(l.exercise))opts.push(l.exercise); });
   if(!opts.includes(it.exercise)) opts.unshift(it.exercise);
   $('swapSelect').innerHTML=opts.map(e=>`<option${e===it.exercise?' selected':''}>${e}</option>`).join('');
   $('swapInput').value='';
@@ -2418,6 +2429,45 @@ if($('renameBtn')) $('renameBtn').onclick=()=>{
   $('renameTo').value='';
   refreshAll(); renderPlan(); renderTemplates();
   toast('已重命名 · 更新了 '+n+' 处');
+};
+
+/* ================= 删除(隐藏)动作 ================= */
+function renderHideSelect(){
+  const sel=$('hideFrom'); if(!sel)return;
+  const cur=sel.value; const exs=allKnownExercises();
+  const rows=exs.map(e=>({ex:e, part:partOfExercise(e)||'其他'}))
+    .sort((a,b)=> a.part.localeCompare(b.part,'zh') || a.ex.localeCompare(b.ex,'zh'));
+  sel.innerHTML=rows.length?rows.map(o=>`<option value="${o.ex}">${o.part} · ${o.ex}</option>`).join(''):'<option value="">暂无动作</option>';
+  if(exs.includes(cur))sel.value=cur;
+}
+function renderHiddenList(){
+  const box=$('hiddenList'); if(!box)return;
+  const hidden=DB.hiddenEx||[];
+  if(!hidden.length){ box.innerHTML='<div class="hint" style="margin-top:0">暂无隐藏的动作</div>'; return; }
+  box.innerHTML=hidden.map((e,i)=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:4px 0">`
+    +`<span>${(partOfExercise(e)||'其他')} · ${e}</span>`
+    +`<span class="link" onclick="restoreHiddenEx(${i})">恢复</span></div>`).join('');
+}
+function restoreHiddenEx(i){
+  const hidden=DB.hiddenEx||[];
+  if(i<0||i>=hidden.length)return;
+  const name=hidden[i];
+  DB.hiddenEx=hidden.filter((_,idx)=>idx!==i);
+  save(DB);
+  renderHideSelect(); renderHiddenList(); renderExerciseSelect(); renderPlanExercise();
+  toast('已恢复「'+name+'」');
+}
+window.restoreHiddenEx=restoreHiddenEx;
+if($('hideBtn')) $('hideBtn').onclick=()=>{
+  const name=($('hideFrom').value||'').trim();
+  if(!name){ toast('请选择要删除的动作'); return; }
+  DB.hiddenEx=DB.hiddenEx||[];
+  if(DB.hiddenEx.includes(name)){ toast('该动作已在隐藏列表'); return; }
+  if(!confirm('确定把「'+name+'」从选项列表中删除吗？\n不会删除任何历史记录，可随时恢复。'))return;
+  DB.hiddenEx.push(name);
+  save(DB);
+  renderHideSelect(); renderHiddenList(); renderExerciseSelect(); renderPlanExercise();
+  toast('已删除「'+name+'」');
 };
 
 function planAddSetToItem(ii){
@@ -2579,7 +2629,7 @@ function switchView(name){
   if(name==='progress'){renderWeekReport();renderMeasures();renderPeriod();renderProgOverview();renderProgMode();renderProgSelect();renderRangeChips();drawChart();renderWeekVol();renderPRFilter();renderPRList();renderBalRange();renderBalance()}
   if(name==='history')renderHistory();
   if(name==='log')renderCycle();
-  if(name==='settings'){ renderBackupInfo(); renderExpRange(); renderCycleSet(); renderRenameSelect(); }
+  if(name==='settings'){ renderBackupInfo(); renderExpRange(); renderCycleSet(); renderRenameSelect(); renderHideSelect(); renderHiddenList(); }
   if(name==='plan'){renderPlanPartChips();renderPlanNewPart();renderPlanExercise();updatePlanForm();renderTemplates();renderPlan();renderCycle();renderPeriodBanner()}
   if(name==='home')renderHome();
   const ft=$('floatTimer');
@@ -2590,7 +2640,7 @@ document.querySelectorAll('.tabbar button').forEach(b=>{ b.onclick=()=>switchVie
 window.switchView=switchView;
 
 /* ================= 刷新 ================= */
-function refreshAll(){renderExerciseSelect();renderHistory();renderProgSelect();renderPRFilter();renderPRList();renderBackupInfo();renderRenameSelect();
+function refreshAll(){renderExerciseSelect();renderHistory();renderProgSelect();renderPRFilter();renderPRList();renderBackupInfo();renderRenameSelect();renderHideSelect();renderHiddenList();
   if($('view-progress').classList.contains('active')){renderWeekReport();renderMeasures();renderProgOverview();renderRangeChips();drawChart();renderWeekVol();renderBalRange();renderBalance();}}
 window.delLog=delLog; window.rmSession=rmSession; window.editSession=editSession; window.editHistory=editHistory;
 window.togglePlanSet=togglePlanSet; window.delPlanItem=delPlanItem; window.editPlanNote=editPlanNote;
@@ -2602,6 +2652,7 @@ window.addEventListener('resize',()=>{ if($('view-progress').classList.contains(
 if(!DB.plan)DB.plan={items:[]};
 if(!DB.templates)DB.templates=[];
 if(!DB.measures)DB.measures=[];
+if(!DB.hiddenEx)DB.hiddenEx=[];
 if(DB.weekStart==null)DB.weekStart=1;
 if(!DB.cycleStart)DB.cycleStart=weekStartStr();
 ensureHome();
