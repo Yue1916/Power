@@ -470,7 +470,8 @@
       <h2>⚙️ 数据管理</h2>
       <div id="backupInfo" class="hint" style="font-size:13px"></div>
       <button class="btn ghost" id="exportBtn" type="button">⬇️ 导出备份 (JSON)</button>
-      <button class="btn ghost" id="importBtn" type="button">⬆️ 导入备份</button>
+      <button class="btn ghost" id="importBtn" type="button">⬆️ 导入备份(合并·不删现有记录)</button>
+      <button class="btn ghost" id="importOverwriteBtn" type="button">⬆️ 导入(覆盖)</button>
       <input type="file" id="importFile" accept="application/json" style="display:none">
       <div style="border-top:1px solid var(--line); margin-top:14px; padding-top:12px">
         <label style="margin-top:0">按时间段导出</label>
@@ -2117,29 +2118,38 @@ $('exportRangeBtn').onclick=()=>{
   DB.lastRangeExport={to, at:Date.now()}; save(DB); renderExpRange();
   toast(`已导出 ${logs.length} 条 · 下次用「接着上次」`);
 };
-$('importBtn').onclick=()=>$('importFile').click();
+let importMode='merge'; // 'merge'（合并，默认·不删现有记录）或 'overwrite'（覆盖·破坏性）
+function normalizeDB(){ // 保持 DB 合法：补默认字段并 ensureHome()
+  if(!('lastBackup' in DB))DB.lastBackup=null; if(!DB.plan)DB.plan={items:[]}; if(!DB.templates)DB.templates=[]; if(!DB.measures)DB.measures=[]; if(!DB.hiddenEx)DB.hiddenEx=[]; if(DB.weekStart==null)DB.weekStart=1; if(!DB.cycleStart)DB.cycleStart=weekStartStr(); ensureHome();
+}
+$('importBtn').onclick=()=>{ importMode='merge'; $('importFile').click(); };
+$('importOverwriteBtn').onclick=()=>{ importMode='overwrite'; $('importFile').click(); };
 $('importFile').onchange=e=>{
-  const f=e.target.files[0]; if(!f)return;
+  const f=e.target.files[0]; if(!f){ importMode='merge'; return; }
   const r=new FileReader();
-  r.onload=()=>{try{const d=JSON.parse(r.result); if(!d.logs)throw 0;
-    if(d.partial){
-      const merge=confirm('这是一个"时间段切片"文件。\n「确定」＝合并（把里面的记录并入现有数据，推荐）\n「取消」＝覆盖（用切片替换全部现有数据）');
-      if(merge){
-        const ids=new Set(DB.logs.map(l=>l.id));
-        let add=0; (d.logs||[]).forEach(l=>{ if(!ids.has(l.id)){ DB.logs.push(l); add++; } });
-        DB.measures=DB.measures||[]; const md=new Set(DB.measures.map(m=>m.date));
-        let addm=0; (d.measures||[]).forEach(m=>{ if(!md.has(m.date)){ DB.measures.push(m); addm++; } });
-        save(DB); refreshAll(); renderTemplates(); renderPlan();
-        toast(`已合并 ${add} 条训练`+(addm?`、${addm} 条身体数据`:''));
-        e.target.value=''; return;
-      }
+  r.onload=()=>{try{const d=JSON.parse(r.result); if(!d||!Array.isArray(d.logs))throw 0;
+    if(importMode==='merge'){
+      // 合并：绝不删除设备上已有的 logs / measures
+      DB.logs=DB.logs||[]; const ids=new Set(DB.logs.map(l=>l.id));
+      let add=0; (d.logs||[]).forEach(l=>{ if(l&&!ids.has(l.id)){ DB.logs.push(l); ids.add(l.id); add++; } }); // 冲突时保留设备版本
+      DB.measures=DB.measures||[]; const md=new Set(DB.measures.map(m=>m.date));
+      (d.measures||[]).forEach(m=>{ if(m&&!md.has(m.date)){ DB.measures.push(m); md.add(m.date); } }); // 冲突时保留设备版本
+      if(Array.isArray(d.templates)&&d.templates.length) DB.templates=d.templates; // 文件带非空模板则采用其模板
+      if((!DB.plan||!DB.plan.items||!DB.plan.items.length) && d.plan) DB.plan=d.plan; // 设备无计划时才取文件计划
+      ['home','period','hiddenEx','weekStart','cycleStart','lastRangeExport','lastBackup'].forEach(k=>{ if(DB[k]==null && d[k]!=null) DB[k]=d[k]; }); // 设备缺失时才取文件值
+      normalizeDB();
+      save(DB); refreshAll(); renderTemplates(); renderPlan(); renderCycle(); renderHome();
+      toast(`合并完成 · 新增 ${add} 条记录`);
+    } else {
+      // 覆盖：破坏性全量替换，需显式确认
+      if(!confirm('覆盖导入将用备份文件完全替换现有数据，\n设备上存在但备份中没有的记录会被永久删除，不可恢复。\n确定要覆盖吗？')){ importMode='merge'; e.target.value=''; return; }
+      const _prev=DB; DB=d;
+      // 导入文件若不含这些字段，保留设备上现有的，避免被「部分导出」覆盖清空
+      ['lastRangeExport','home','period'].forEach(k=>{ if(DB[k]==null && _prev && _prev[k]!=null) DB[k]=_prev[k]; });
+      normalizeDB();
+      save(DB); refreshAll(); renderTemplates(); renderPlan(); renderCycle(); renderHome(); toast('导入成功');
     }
-    const _prev=DB; DB=d;
-    // 导入文件若不含这些字段，保留设备上现有的，避免被「部分导出」覆盖清空
-    ['lastRangeExport','home','period'].forEach(k=>{ if(DB[k]==null && _prev && _prev[k]!=null) DB[k]=_prev[k]; });
-    if(!('lastBackup' in DB))DB.lastBackup=null; if(!DB.plan)DB.plan={items:[]}; if(!DB.templates)DB.templates=[]; if(!DB.measures)DB.measures=[]; if(!DB.hiddenEx)DB.hiddenEx=[]; if(DB.weekStart==null)DB.weekStart=1; if(!DB.cycleStart)DB.cycleStart=weekStartStr(); ensureHome();
-    save(DB); refreshAll(); renderTemplates(); renderPlan(); renderCycle(); renderHome(); toast('导入成功');
-  }catch(err){toast('文件格式错误')}};
+  }catch(err){toast('文件格式错误')}finally{ importMode='merge'; }};
   r.readAsText(f); e.target.value='';
 };
 $('clearBtn').onclick=()=>{
